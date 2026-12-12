@@ -27,3 +27,7 @@ npm test
 npm start
 ```
 Open `http://127.0.0.1:4176`.
+
+## Screenshots
+![SolPayBlink Checkout](assets/01-checkout-form.png)
+![SolPayBlink Solana Pay QR](assets/02-solana-pay-qr.png)
