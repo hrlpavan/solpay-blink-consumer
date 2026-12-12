@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SolPayBlink | Everyday Solana Consumer Checkout &amp; Wallet Companion</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --apple-bg: #f5f5f7;
+      --apple-white: #ffffff;
+      --apple-text-dark: #1d1d1f;
+      --apple-text-sub: #515154;
+      --apple-text-muted: #86868b;
+      --apple-blue: #0071e3;
+      --apple-blue-deep: #0052cc;
+      --apple-border: rgba(0, 0, 0, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", sans-serif;
+      --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
+      --green: #1e8e3e;
+      --red: #d93025;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; font-family: var(--font-sans); }
+    body { background: var(--apple-bg); color: var(--apple-text-dark); min-height: 100vh; line-height: 1.5; }
+
+    .apple-ribbon {
+      background: #f5f5f7; border-bottom: 1px solid var(--apple-border);
+      text-align: center; padding: 8px 14px; font-size: 12px; color: var(--apple-text-sub);
+    }
+    .apple-ribbon a { color: var(--apple-blue); text-decoration: none; font-weight: 600; }
+
+    .apple-nav {
+      min-height: 52px; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(16px);
+      position: sticky; top: 0; z-index: 100; border-bottom: 1px solid var(--apple-border);
+    }
+    .nav-container {
+      max-width: 1060px; margin: 0 auto; height: 52px; padding: 0 20px;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    }
+    .nav-brand {
+      display: inline-flex; align-items: center; gap: 10px; text-decoration: none;
+      color: var(--apple-text-dark); font-weight: 700; font-size: 16px; letter-spacing: -0.02em;
+    }
+    .nav-badge {
+      font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      background: rgba(0, 113, 227, 0.1); color: var(--apple-blue);
+    }
+    .btn {
+      border: none; border-radius: 980px; padding: 9px 18px; font-size: 13px;
+      font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      text-decoration: none; transition: all 0.15s ease;
+    }
+    .btn-primary { background: var(--apple-blue); color: #fff; }
+    .btn-primary:hover { background: var(--apple-blue-deep); }
+    .btn-secondary { background: #fff; color: var(--apple-text-dark); border: 1px solid var(--apple-border); }
+    .btn-secondary:hover { background: #f0f0f2; }
+
+    .container { max-width: 1060px; margin: 0 auto; padding: 24px 20px 60px; }
+    .hero { margin-bottom: 22px; }
+    .hero h1 { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; }
+    .hero p { color: var(--apple-text-sub); font-size: 14px; margin-top: 6px; max-width: 660px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 18px; }
+    @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .card {
+      background: #fff; border: 1px solid var(--apple-border); border-radius: 18px;
+      padding: 22px; margin-bottom: 18px; box-shadow: 0 2px 12px rgba(0, 0, 0, 0.025);
+    }
+    .card-title { font-size: 14px; font-weight: 700; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; }
+
+    label.field-label {
+      display: block; font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--apple-text-muted); margin-bottom: 5px; margin-top: 12px;
+    }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 10px; font-size: 13px; background: #fff; color: var(--apple-text-dark);
+    }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .chip {
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: #f5f5f7; border: 1px solid var(--apple-border); cursor: pointer;
+    }
+    .chip.active, .chip:hover {
+      background: rgba(0, 113, 227, 0.1); border-color: rgba(0, 113, 227, 0.35); color: var(--apple-blue);
+    }
+
+    .qr-box {
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+      padding: 18px; background: #f5f5f7; border-radius: 14px; border: 1px solid var(--apple-border);
+    }
+    .qr-box img { width: 200px; height: 200px; border-radius: 12px; background: #fff; padding: 8px; border: 1px solid var(--apple-border); }
+    .big-amount { font-size: 28px; font-weight: 800; font-family: var(--font-mono); margin-top: 12px; letter-spacing: -0.02em; }
+    .uri-box {
+      width: 100%; margin-top: 10px; padding: 8px 10px; border-radius: 8px; background: #fff;
+      border: 1px solid var(--apple-border); font-family: var(--font-mono); font-size: 11px;
+      word-break: break-all; color: var(--apple-text-sub);
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th {
+      text-align: left; font-size: 11px; font-weight: 600; text-transform: uppercase;
+      letter-spacing: 0.04em; color: var(--apple-text-muted); padding: 8px 10px; border-bottom: 1px solid var(--apple-border);
+    }
+    td { padding: 10px; border-bottom: 1px solid rgba(0, 0, 0, 0.04); font-family: var(--font-mono); font-size: 12.5px; }
+    td.sans { font-family: var(--font-sans); font-weight: 600; }
+
+    .pos { color: var(--green); }
+    .neg { color: var(--red); }
+    .muted { color: var(--apple-text-muted); font-size: 12px; }
+    .error-box {
+      background: rgba(217, 48, 37, 0.08); border: 1px solid rgba(217, 48, 37, 0.25);
+      color: var(--red); padding: 12px 16px; border-radius: 12px; font-size: 13px; margin-bottom: 16px; display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="apple-ribbon">
+    Everyday Solana Pay Checkout &amp; Wallet Companion · Live Multi-Token Rates Powered by
+    <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener">CoinGecko API</a>
+  </div>
+
+  <nav class="apple-nav">
+    <div class="nav-container">
+      <a href="/" class="nav-brand">
+        <span>SolPayBlink</span>
+        <span class="nav-badge">Consumer Pay</span>
+      </a>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span id="walletBadge" class="muted">Wallet disconnected</span>
+        <button id="connectBtn" class="btn btn-secondary">Connect Wallet</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Accept Any Solana Token at Live USD Value</h1>
+      <p>
+        Create instant Solana Pay QR codes and shareable checkout links priced in USD,
+        automatically converted to SOL, USDC, JUP, BONK, RAY, WIF, or any SPL token using live CoinGecko rates.
+      </p>
+    </section>
+
+    <div id="errorBox" class="error-box"></div>
+
+    <div class="grid-2">
+      <section class="card">
+        <div class="card-title">
+          <span>Create Payment Request</span>
+          <span id="priceSource" class="muted"></span>
+        </div>
+
+        <label class="field-label" for="usdInput">Amount (USD)</label>
+        <input id="usdInput" type="number" min="0.01" step="1" value="25" />
+
+        <label class="field-label">Pay With Token</label>
+        <div class="chips" id="tokenChips">
+          <button class="chip active" data-token="SOL">SOL</button>
+          <button class="chip" data-token="USDC">USDC</button>
+          <button class="chip" data-token="JUP">JUP</button>
+          <button class="chip" data-token="BONK">BONK</button>
+          <button class="chip" data-token="RAY">RAY</button>
+          <button class="chip" data-token="WIF">WIF</button>
+        </div>
+
+        <label class="field-label" for="customMint">Or Paste Any Solana SPL Mint</label>
+        <input id="customMint" type="text" placeholder="Optional custom SPL token mint address..." />
+
+        <label class="field-label" for="recipientInput">Recipient Solana Wallet</label>
+        <input id="recipientInput" type="text" value="vines1vzrYbzLMRdu58ou5XTby4qAqVRLmqo36NKPTg" />
+
+        <label class="field-label" for="labelInput">Checkout Label / Memo</label>
+        <input id="labelInput" type="text" value="Valrend Studio Checkout" />
+
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap;">
+          <button id="generateBtn" class="btn btn-primary">Update Payment QR</button>
+          <button id="copyLinkBtn" class="btn btn-secondary">Copy Checkout Link</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title">
+          <span>Solana Pay QR &amp; Live Conversion</span>
+          <span id="tokenChange" class="muted">—</span>
+        </div>
+        <div class="qr-box">
+          <img id="qrImg" alt="Solana Pay QR Code" />
+          <div id="tokenAmountDisplay" class="big-amount">—</div>
+          <div id="usdConversionSub" class="muted">Fetching live CoinGecko price...</div>
+          <div id="uriBox" class="uri-box">—</div>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;justify-content:center;">
+            <a id="openWalletLink" href="#" class="btn btn-primary">Open in Solana Wallet</a>
+            <a id="solscanLink" href="#" target="_blank" rel="noopener" class="btn btn-secondary">Verify Recipient</a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <section id="walletCard" class="card" style="display:none;">
+      <div class="card-title">
+        <span>Your Wallet Spending Power (Live Solana RPC + CoinGecko USD)</span>
+        <span id="walletTotalUsd" class="pos" style="font-weight:700;">—</span>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Token</th>
+              <th>Balance</th>
+              <th>CoinGecko Price</th>
+              <th>USD Value</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="walletBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let activeToken = "SOL";
+
+    function showError(msg) {
+      const b = document.getElementById("errorBox");
+      b.textContent = msg;
+      b.style.display = msg ? "block" : "none";
+    }
+
+    async function refreshQuote() {
+      showError("");
+      const usd = document.getElementById("usdInput").value || 25;
+      const customMint = document.getElementById("customMint").value.trim();
+      const token = customMint || activeToken;
+      const to = document.getElementById("recipientInput").value.trim();
+      const label = document.getElementById("labelInput").value.trim();
+
+      try {
+        const res = await fetch(
+          `/api/quote?token=${encodeURIComponent(token)}&usd=${encodeURIComponent(usd)}&to=${encodeURIComponent(to)}&label=${encodeURIComponent(label)}`
+        );
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Quote failed");
+
+        document.getElementById("priceSource").textContent = `Source: ${data.source}`;
+        document.getElementById("tokenAmountDisplay").textContent = `${data.tokenAmount} ${data.token.symbol}`;
+        document.getElementById("usdConversionSub").textContent =
+          `$${data.usdAmount} USD @ $${data.token.priceUsd} / ${data.token.symbol}`;
+
+        const chg = data.token.change24hPct;
+        const chgEl = document.getElementById("tokenChange");
+        chgEl.textContent = `24h: ${chg >= 0 ? "+" : ""}${chg}%`;
+        chgEl.className = chg >= 0 ? "pos" : "neg";
+
+        document.getElementById("uriBox").textContent = data.solanaPayUri;
+        document.getElementById("openWalletLink").href = data.solanaPayUri;
+        document.getElementById("solscanLink").href = data.solscanRecipient;
+        document.getElementById("qrImg").src =
+          `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(data.solanaPayUri)}`;
+      } catch (err) {
+        showError(err.message);
+      }
+    }
+
+    document.querySelectorAll("#tokenChips .chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#tokenChips .chip").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        activeToken = btn.dataset.token;
+        document.getElementById("customMint").value = "";
+        refreshQuote();
+      });
+    });
+
+    document.getElementById("generateBtn").addEventListener("click", refreshQuote);
+    document.getElementById("copyLinkBtn").addEventListener("click", async () => {
+      const params = new URLSearchParams({
+        token: document.getElementById("customMint").value.trim() || activeToken,
+        usd: document.getElementById("usdInput").value || "25",
+        to: document.getElementById("recipientInput").value.trim(),
+        label: document.getElementById("labelInput").value.trim(),
+      });
+      const shareUrl = `${location.origin}/?${params.toString()}`;
+      await navigator.clipboard.writeText(shareUrl);
+      const b = document.getElementById("copyLinkBtn");
+      b.textContent = "Copied Link!";
+      setTimeout(() => (b.textContent = "Copy Checkout Link"), 1500);
+    });
+
+    document.getElementById("connectBtn").addEventListener("click", async () => {
+      let addr = "";
+      if (window.solana && window.solana.connect) {
+        try {
+          const resp = await window.solana.connect();
+          addr = resp.publicKey.toString();
+        } catch { return; }
+      } else {
+        addr = prompt("Paste any Solana wallet address to check spending power:");
+        if (!addr) return;
+      }
+      try {
+        const res = await fetch(`/api/wallet?address=${encodeURIComponent(addr)}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        document.getElementById("walletBadge").textContent = `${data.address.slice(0, 4)}...${data.address.slice(-4)}`;
+        document.getElementById("walletTotalUsd").textContent = `Total: $${data.totalUsd.toLocaleString()}`;
+        document.getElementById("walletBody").innerHTML = data.holdings
+          .map((h) => `
+            <tr>
+              <td class="sans">${h.symbol}</td>
+              <td>${h.amount}</td>
+              <td>$${h.priceUsd}</td>
+              <td>$${h.valueUsd.toLocaleString()}</td>
+              <td><button class="chip" onclick="selectToken('${h.mint || "SOL"}')">Pay with ${h.symbol}</button></td>
+            </tr>
+          `)
+          .join("");
+        document.getElementById("walletCard").style.display = "block";
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    window.selectToken = (tok) => {
+      if (tok === "SOL") {
+        activeToken = "SOL";
+        document.getElementById("customMint").value = "";
+      } else {
+        document.getElementById("customMint").value = tok;
+      }
+      refreshQuote();
+    };
+
+    // Support pre-filled shareable checkout links (?token=...&usd=...&to=...)
+    const q = new URLSearchParams(location.search);
+    if (q.has("usd")) document.getElementById("usdInput").value = q.get("usd");
+    if (q.has("to")) document.getElementById("recipientInput").value = q.get("to");
+    if (q.has("label")) document.getElementById("labelInput").value = q.get("label");
+    if (q.has("token")) {
+      const t = q.get("token").toUpperCase();
+      if (["SOL", "USDC", "JUP", "BONK", "RAY", "WIF"].includes(t)) {
+        activeToken = t;
+      } else {
+        document.getElementById("customMint").value = q.get("token");
+      }
+    }
+
+    refreshQuote();
+  </script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "solpay-blink-consumer",
+  "version": "1.0.0",
+  "description": "Solana Consumer Payment Link, Solana Pay QR & Live CoinGecko Multi-Token Checkout App",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node tests/consumer.test.mjs"
+  },
+  "keywords": [
+    "solana",
+    "solana-pay",
+    "coingecko",
+    "consumer-app",
+    "payments",
+    "blinks"
+  ],
+  "license": "MIT"
+}
